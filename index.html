@@ -470,15 +470,15 @@ footer strong { color: rgba(255,255,255,0.75); }
 <div class="subheader">
   <div class="sub-field">
     <span class="sub-label">Projekt:</span>
-    <input class="sub-input" style="width:200px" placeholder="Projekttitel …" />
+    <input class="sub-input" id="inpProjekt" style="width:200px" placeholder="Projekttitel …" />
   </div>
   <div class="sub-field">
     <span class="sub-label">Teammitglieder:</span>
-    <input class="sub-input" style="width:260px" placeholder="Anna (INFJ), Ben (ENTP) …" />
+    <input class="sub-input" id="inpTeam" style="width:260px" placeholder="Anna (INFJ), Ben (ENTP) …" />
   </div>
   <div class="sub-field">
     <span class="sub-label">Kapitän:in:</span>
-    <input class="sub-input" style="width:110px" placeholder="Name" />
+    <input class="sub-input" id="inpKapitan" style="width:110px" placeholder="Name" />
   </div>
   <button class="add-wp-btn" onclick="addWP()">＋ Arbeitspaket</button>
 </div>
@@ -519,6 +519,7 @@ footer strong { color: rgba(255,255,255,0.75); }
 <footer>
   <strong>htw. Sprint Pinnwand</strong>
   <div class="footer-right">
+    <span id="fSave" style="color:rgba(255,255,255,0.3);transition:color 0.4s">●</span>
     <span id="fDate"></span>
     <span id="fCount">0 Zettel</span>
     <span>Prof. Dr. Martina Lütkewitte</span>
@@ -530,10 +531,61 @@ const WP_COLORS = ['#e74c3c','#e67e22','#f39c12','#27ae60','#2980b9','#8e44ad','
 const NOTE_COLORS = {todo:'s-todo', doing:'s-doing', done:'s-done'};
 const COLS = ['todo','doing','done'];
 
+const STORAGE_KEY = 'sprintboard_v1';
 let S = { wps: [], notes: {}, crits: {}, nid: 1, wid: 1 };
+let _saveTimer = null;
 
 function gid() { return 'n' + (S.nid++); }
 function gwid() { return 'w' + (S.wid++); }
+
+/* ── AUTOSAVE ── */
+function scheduleSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(save, 800);
+}
+
+function save() {
+  const data = {
+    S,
+    teamName:  document.getElementById('teamInput').value,
+    projekt:   document.getElementById('inpProjekt').value,
+    team:      document.getElementById('inpTeam').value,
+    kapitan:   document.getElementById('inpKapitan').value,
+    vereinb:   document.querySelector('#teamRowTodo textarea')?.value || '',
+    hindernisse: document.querySelector('#teamRowDone textarea')?.value || '',
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const dot = document.getElementById('fSave');
+    dot.style.color = '#55efc4';
+    dot.title = 'Gespeichert ' + new Date().toLocaleTimeString('de-DE');
+    setTimeout(() => dot.style.color = 'rgba(255,255,255,0.3)', 1800);
+  } catch(e) { /* quota exceeded – silently ignore */ }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    S = data.S;
+    if (data.teamName)    document.getElementById('teamInput').value  = data.teamName;
+    if (data.projekt)     document.getElementById('inpProjekt').value = data.projekt;
+    if (data.team)        document.getElementById('inpTeam').value    = data.team;
+    if (data.kapitan)     document.getElementById('inpKapitan').value = data.kapitan;
+    // team-row textareas restored after render() via restoreTeamRow()
+    window._savedVereinb = data.vereinb || '';
+    window._savedHindernisse = data.hindernisse || '';
+    return true;
+  } catch(e) { return false; }
+}
+
+function restoreTeamRow() {
+  const v = document.querySelector('#teamRowTodo textarea');
+  const h = document.querySelector('#teamRowDone textarea');
+  if (v && window._savedVereinb)     v.value = window._savedVereinb;
+  if (h && window._savedHindernisse) h.value = window._savedHindernisse;
+}
 
 /* ── WORK PACKAGES ── */
 function addWP(name) {
@@ -703,6 +755,7 @@ function render() {
   });
 
   updateCounts();
+  scheduleSave();
 }
 
 function mkCell(extra) {
@@ -737,10 +790,24 @@ function updateCounts() {
 document.getElementById('fDate').textContent =
   new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
 
-addWP('Recherche');
-addWP('Entwicklung');
-// empty — no pre-filled notes
-render();
+// Wire header/subheader inputs to autosave
+['teamInput','inpProjekt','inpTeam','inpKapitan'].forEach(id => {
+  document.getElementById(id).addEventListener('input', scheduleSave);
+});
+
+const restored = load();
+if (restored) {
+  render();
+  restoreTeamRow();
+} else {
+  addWP('Recherche');
+  addWP('Entwicklung');
+  render();
+}
+
+// Save team-row textareas on input
+document.querySelector('#teamRowTodo textarea').addEventListener('input', scheduleSave);
+document.querySelector('#teamRowDone textarea').addEventListener('input', scheduleSave);
 </script>
 </body>
 </html>
