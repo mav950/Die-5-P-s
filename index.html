@@ -5,809 +5,655 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sprint Pinnwand</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap');
 
-:root {
-  --cork: #c8935a;
-  --cork-dark: #a0733e;
-  --cork-light: #d9a96d;
-  --board-bg: #b07d45;
-  --pin-red: #d63031;
-  --pin-yellow: #fdcb6e;
-  --pin-blue: #0984e3;
-  --pin-green: #00b894;
-  --note-yellow: #fff176;
-  --note-blue: #b3e5fc;
-  --note-green: #c8e6c9;
-  --note-pink: #f8bbd0;
-  --note-orange: #ffe0b2;
-  --note-white: #fafafa;
-  --header-bg: #2c1810;
-  --header-accent: #e17055;
-  --footer-bg: #2c1810;
-  --ink: #1a0a00;
-  --label-col: rgba(255,255,255,0.15);
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  font-family: 'Nunito', sans-serif;
-  background: var(--board-bg);
+  font-family: 'DM Sans', Georgia, sans-serif;
+  background: #1e1e1e;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-}
-
-/* ── CORK TEXTURE ── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    radial-gradient(ellipse at 20% 30%, rgba(180,120,60,0.18) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 70%, rgba(120,70,20,0.15) 0%, transparent 50%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
-}
-
-/* ── HEADER ── */
-header {
-  position: relative;
-  z-index: 10;
-  background: var(--header-bg);
-  padding: 0 2rem;
-  height: 60px;
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.4);
-  border-bottom: 3px solid var(--header-accent);
+  padding: 18px 12px 40px;
 }
 
-.logo {
-  font-family: 'Caveat', cursive;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.02em;
-}
-.logo span { color: var(--header-accent); }
-
-.header-right {
+/* ── TOOLBAR ── */
+.toolbar {
   display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 1.2rem;
 }
-
-.team-input {
-  background: rgba(255,255,255,0.1);
-  border: 1.5px solid rgba(255,255,255,0.2);
-  color: #fff;
-  font-family: 'Caveat', cursive;
-  font-size: 1.1rem;
-  padding: 4px 12px;
-  border-radius: 5px;
-  outline: none;
-  width: 200px;
-}
-.team-input::placeholder { color: rgba(255,255,255,0.4); }
-.team-input:focus { border-color: var(--header-accent); }
-
-.progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.6);
-}
-.pbar {
-  width: 100px; height: 6px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 10px; overflow: hidden;
-}
-.pbar-fill {
-  height: 100%; border-radius: 10px;
-  background: var(--header-accent);
-  transition: width 0.4s ease;
-}
-#pct { color: #fff; font-weight: 700; }
-
-/* ── SUBHEADER ── */
-.subheader {
-  position: relative; z-index: 10;
-  background: rgba(30,12,4,0.75);
-  backdrop-filter: blur(4px);
-  border-bottom: 2px solid rgba(255,255,255,0.08);
-  padding: 0.5rem 2rem;
-  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
-}
-.sub-field { display: flex; align-items: center; gap: 0.5rem; }
-.sub-label {
-  font-size: 0.65rem; font-weight: 800;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
-  white-space: nowrap;
-}
-.sub-input {
-  background: transparent;
-  border: none; border-bottom: 1.5px solid rgba(255,255,255,0.2);
-  color: rgba(255,255,255,0.85);
-  font-family: 'Nunito', sans-serif;
-  font-size: 0.85rem; outline: none;
-  padding: 2px 4px;
-}
-.sub-input:focus { border-bottom-color: var(--header-accent); }
-
-.add-wp-btn {
-  margin-left: auto;
-  background: var(--header-accent);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 5px 14px;
-  font-family: 'Nunito', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 700;
+.toolbar-label { color: #aaa; font-size: 0.8rem; }
+.color-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 3px solid transparent;
   cursor: pointer;
-  display: flex; align-items: center; gap: 5px;
-  transition: filter 0.15s, transform 0.1s;
-  white-space: nowrap;
+  transition: transform .15s, border-color .15s;
+  flex-shrink: 0;
 }
-.add-wp-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
-
-/* ── BOARD LAYOUT ── */
-.board-scroll {
-  flex: 1; overflow-x: auto;
-  padding: 1.2rem 1.5rem 1.5rem;
-  position: relative; z-index: 1;
+.color-dot:hover, .color-dot.active { transform: scale(1.25); border-color: #fff; }
+.add-btn {
+  background: #f0e6d3; color: #2c2c2c;
+  border: none; padding: 7px 18px;
+  border-radius: 20px;
+  font-size: 0.85rem; font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  transition: background .15s, transform .1s;
 }
+.add-btn:hover { background: #fff; transform: translateY(-1px); }
+.print-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #999;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem; font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.print-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
+/* ── BOARD FRAME ── */
 .board {
-  display: grid;
-  grid-template-columns: 200px 1fr 1fr 200px 1fr;
-  gap: 0;
-  min-width: 860px;
-  border-radius: 6px;
+  width: 100%; max-width: 1260px;
+  border: 5px solid #3a2510;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06);
+  background: #3a2510;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-/* ── COLUMN HEADERS ── */
-.col-head {
-  padding: 0.6rem 0.9rem;
-  font-size: 0.7rem; font-weight: 800;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  border-bottom: 2px solid rgba(0,0,0,0.25);
-  display: flex; align-items: center; gap: 6px;
-  color: rgba(255,255,255,0.9);
+/* ── TOP META ROW ── */
+.meta-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 3px;
+}
+.meta-cell {
+  background: #e8dfc8;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: #3a2510;
+  min-height: 72px;
+}
+.meta-cell .label {
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: #5c3d1e;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.meta-cell [contenteditable] {
+  outline: none;
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  color: #2c2c2c;
+  min-height: 32px;
+  display: block;
+  cursor: text;
+}
+.meta-cell [contenteditable]:empty::before {
+  content: attr(data-ph);
+  color: rgba(58,37,16,.35);
+  pointer-events: none;
+  font-style: italic;
+}
+
+/* ── COLUMN HEADERS ROW ── */
+.col-headers {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr;
+  gap: 3px;
+}
+.col-header-cell {
+  background: #5c3d1e;
+  color: #f0e6d3;
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px 6px 6px;
+  line-height: 1.25;
+}
+.col-header-cell small { font-size: 0.75rem; font-weight: 400; opacity: .8; display: block; }
+.col-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.28);
+  color: rgba(255,220,170,0.95);
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0px 7px;
+  margin-left: 4px;
+  font-family: 'DM Sans', sans-serif;
+  vertical-align: middle;
+  letter-spacing: .02em;
+}
+
+/* ── COLUMNS (CORK) ── */
+.columns-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr;
+  gap: 3px;
+}
+.column {
+  background: #c8945a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+  min-height: 460px;
+  padding: 10px 8px 14px;
+  display: flex; flex-direction: column;
+  transition: background .15s;
+}
+.column.drag-over { background: #d4a96a; }
+.notes-area { flex: 1; min-height: 60px; }
+
+/* ── BOTTOM META ROW ── */
+.meta-bottom {
+  display: grid;
+  grid-template-columns: 1.1fr 2fr 1fr 1fr;
+  gap: 3px;
+}
+.meta-bottom .meta-cell { min-height: 60px; }
+
+/* ── STICKY NOTE ── */
+.note {
+  position: relative;
+  padding: 20px 9px 8px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  cursor: grab;
+  box-shadow: 2px 3px 8px rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.12);
+  transition: box-shadow .15s, transform .15s, opacity .2s;
+  transform: rotate(var(--rot,-1deg));
   user-select: none;
 }
-.col-head.h-arbeit  { background: rgba(40,22,8,0.85); }
-.col-head.h-todo    { background: rgba(180,120,20,0.7); }
-.col-head.h-doing   { background: rgba(9,98,180,0.5); }
-.col-head.h-krit    { background: rgba(80,20,100,0.45); }
-.col-head.h-done    { background: rgba(0,140,80,0.45); }
-
-.col-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.dot-todo   { background: #fdcb6e; box-shadow: 0 0 5px #fdcb6e; }
-.dot-doing  { background: #74b9ff; box-shadow: 0 0 5px #74b9ff; }
-.dot-done   { background: #55efc4; box-shadow: 0 0 5px #55efc4; }
-.cnt {
-  margin-left: auto;
-  background: rgba(0,0,0,0.25);
-  border-radius: 20px; padding: 1px 8px;
-  font-family: 'Caveat', cursive;
-  font-size: 0.9rem; font-weight: 700;
-  color: rgba(255,255,255,0.8);
+.note:hover {
+  box-shadow: 4px 7px 18px rgba(0,0,0,.38);
+  transform: rotate(var(--rot,-1deg)) translateY(-2px) scale(1.03);
+  z-index: 20;
 }
-
-/* ── CELLS: CORK ── */
-.cell {
-  background:
-    radial-gradient(ellipse at 30% 40%, rgba(210,155,80,0.55) 0%, transparent 65%),
-    radial-gradient(ellipse at 75% 75%, rgba(150,90,30,0.35) 0%, transparent 55%),
-    repeating-linear-gradient(
-      92deg,
-      rgba(180,110,40,0.04) 0px, rgba(180,110,40,0.04) 1px,
-      transparent 1px, transparent 18px
-    ),
-    #c8935a;
-  border-right: 1px solid rgba(0,0,0,0.18);
-  border-bottom: 1px solid rgba(0,0,0,0.15);
-  padding: 0.9rem 0.75rem 0.75rem;
-  min-height: 160px;
-  vertical-align: top;
-  position: relative;
-  transition: background 0.2s;
-}
-.cell.drag-over {
-  background: radial-gradient(ellipse at 50% 50%, rgba(255,230,150,0.3) 0%, transparent 70%), #c8935a;
-  outline: 2px dashed rgba(255,200,80,0.8);
-  outline-offset: -4px;
-}
-.cell.cell-arbeit { background:
-  radial-gradient(ellipse at 40% 50%, rgba(180,100,40,0.5) 0%, transparent 65%), #a0733e;
-}
-.cell.cell-krit { background:
-  radial-gradient(ellipse at 40% 50%, rgba(190,130,60,0.5) 0%, transparent 65%), #b8854e;
-}
-
-/* Team-row cells slightly darker */
-.cell.team-row { min-height: 80px; background:
-  radial-gradient(ellipse at 30% 60%, rgba(150,90,30,0.5) 0%, transparent 65%), #ad7c45;
-}
-
-/* ── WORK PACKAGES ── */
-.wp-card {
-  background: #fdf6ec;
-  border-radius: 6px;
-  padding: 7px 9px;
-  margin-bottom: 8px;
-  box-shadow: 2px 3px 8px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.7);
-  display: flex; align-items: center; gap: 6px;
-  position: relative;
-  cursor: pointer;
-}
-.wp-stripe {
-  width: 6px; height: 36px;
-  border-radius: 3px; flex-shrink: 0;
-}
-.wp-name {
-  font-family: 'Caveat', cursive;
-  font-size: 1rem; font-weight: 700;
-  color: var(--ink);
-  background: transparent; border: none; outline: none;
-  width: 100%; cursor: text;
-  line-height: 1.2;
-}
-.wp-del {
-  background: none; border: none; color: #c00;
-  opacity: 0; font-size: 0.85rem;
-  cursor: pointer; padding: 0 2px;
-  transition: opacity 0.15s; flex-shrink: 0;
-}
-.wp-card:hover .wp-del { opacity: 0.6; }
-.wp-del:hover { opacity: 1 !important; }
-
-/* Pin on wp card */
-.wp-card::before {
+.note:active { cursor: grabbing; }
+/* Push-pin */
+.note::before {
   content: '';
   position: absolute;
-  top: -5px; left: 50%;
+  top: -7px; left: 50%;
   transform: translateX(-50%);
-  width: 10px; height: 10px;
+  width: 13px; height: 13px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff6b6b, #c0392b);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-  z-index: 2;
-}
-
-/* Add WP button in left col */
-.add-wp-col {
-  background: rgba(255,255,255,0.15);
-  border: 2px dashed rgba(255,255,255,0.35);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-family: 'Caveat', cursive;
-  font-size: 0.95rem;
-  color: rgba(255,255,255,0.7);
-  cursor: pointer;
-  width: 100%; text-align: center;
-  transition: background 0.15s, color 0.15s;
-  margin-top: 4px;
-}
-.add-wp-col:hover { background: rgba(255,255,255,0.25); color: #fff; }
-
-/* ── STICKY NOTES ── */
-.notes-area {
-  display: flex; flex-direction: column; gap: 10px;
-}
-
-.sticky {
-  border-radius: 3px 3px 3px 20px;
-  padding: 10px 10px 8px;
-  box-shadow: 3px 4px 12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.5);
-  position: relative;
-  cursor: grab;
-  transition: transform 0.15s, box-shadow 0.15s;
-  transform: rotate(var(--rot, -1deg));
-}
-.sticky:nth-child(2n)   { --rot: 1.2deg; }
-.sticky:nth-child(3n)   { --rot: -0.5deg; }
-.sticky:nth-child(4n)   { --rot: 1.8deg; }
-.sticky:hover {
-  transform: rotate(0deg) scale(1.03) translateY(-2px);
-  box-shadow: 5px 8px 20px rgba(0,0,0,0.3);
-  z-index: 5;
-}
-.sticky:active { cursor: grabbing; }
-
-/* Pin on sticky */
-.sticky::before {
-  content: '';
-  position: absolute;
-  top: -6px; left: 50%;
-  transform: translateX(-50%);
-  width: 11px; height: 11px;
-  border-radius: 50%;
-  background: var(--pin-color, radial-gradient(circle at 35% 35%, #fdcb6e, #e17055));
-  box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+  background: radial-gradient(circle at 35% 35%, #ff7070, #b03030);
+  box-shadow: 0 2px 4px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.3);
   z-index: 3;
 }
-
-.s-todo   { background: #fff9c4; --pin-color: radial-gradient(circle at 35% 35%,#ffe082,#f9a825); }
-.s-doing  { background: #bbdefb; --pin-color: radial-gradient(circle at 35% 35%,#90caf9,#1565c0); }
-.s-done   { background: #c8e6c9; --pin-color: radial-gradient(circle at 35% 35%,#a5d6a7,#2e7d32); }
-
-.sticky textarea {
-  width: 100%;
-  background: transparent; border: none; outline: none;
+.note-text {
   font-family: 'Caveat', cursive;
-  font-size: 1.05rem; color: #1a0a00;
-  resize: none; min-height: 52px; line-height: 1.45;
+  font-size: 1rem;
+  color: #1e1e1e;
+  line-height: 1.4;
+  min-height: 52px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  outline: none;
 }
+.note-text:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(30,30,30,.35);
+  pointer-events: none;
+}
+.note-actions {
+  display: flex; justify-content: flex-end;
+  gap: 4px; margin-top: 5px;
+  opacity: 0; transition: opacity .15s;
+}
+.note:hover .note-actions { opacity: 1; }
+.del-btn {
+  width: 19px; height: 19px;
+  border: none; border-radius: 50%;
+  background: rgba(0,0,0,.14);
+  color: #333; font-size: 10px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background .1s, transform .1s;
+}
+.del-btn:hover { background: #e74c3c; color: #fff; transform: scale(1.2); }
 
-.sticky-bottom {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-top: 4px;
+/* note colours */
+.n-yellow  { background: linear-gradient(135deg,#fffde0,#fff176); }
+.n-pink    { background: linear-gradient(135deg,#fce4ec,#f48fb1); }
+.n-blue    { background: linear-gradient(135deg,#e3f2fd,#90caf9); }
+.n-green   { background: linear-gradient(135deg,#e8f5e9,#a5d6a7); }
+.n-orange  { background: linear-gradient(135deg,#fff3e0,#ffcc80); }
+.n-lavender{ background: linear-gradient(135deg,#ede7f6,#ce93d8); }
+
+/* ── MODAL ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.6); z-index: 200;
+  align-items: center; justify-content: center;
 }
-.sticky-initials {
+.overlay.open { display: flex; }
+.modal {
+  background: linear-gradient(135deg,#fffde0,#fff9a0);
+  border-radius: 3px;
+  padding: 26px 24px 20px;
+  width: 310px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  transform: rotate(-1.2deg);
+  position: relative;
+}
+.modal::before {
+  content: '';
+  position: absolute;
+  top: -9px; left: 50%; transform: translateX(-50%);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7070, #b03030);
+  box-shadow: 0 2px 5px rgba(0,0,0,.45);
+}
+.modal h3 {
   font-family: 'Caveat', cursive;
-  font-size: 0.8rem; font-weight: 700;
-  color: rgba(30,10,0,0.45);
-  background: transparent; border: none;
-  border-bottom: 1px dashed rgba(0,0,0,0.2);
-  outline: none; width: 38px;
-  text-transform: uppercase;
+  font-size: 1.35rem; color: #3a2510;
+  margin-bottom: 12px;
 }
-.sticky-actions {
-  display: flex; gap: 3px;
-  opacity: 0; transition: opacity 0.15s;
-}
-.sticky:hover .sticky-actions { opacity: 1; }
-.s-btn {
-  background: rgba(0,0,0,0.1); border: none;
-  border-radius: 3px; padding: 2px 6px;
-  font-size: 0.68rem; font-weight: 700;
-  cursor: pointer; color: rgba(0,0,0,0.55);
-  transition: background 0.1s;
-}
-.s-btn:hover { background: rgba(0,0,0,0.2); }
-.s-btn.del { color: #c00; }
-.s-btn.del:hover { background: rgba(200,0,0,0.15); }
-
-.add-note-btn {
-  background: rgba(255,255,255,0.2);
-  border: 2px dashed rgba(255,255,255,0.4);
-  border-radius: 5px;
-  padding: 5px 8px;
+.modal textarea {
+  width: 100%; height: 90px;
+  border: 1px dashed rgba(58,37,16,.3);
+  background: transparent;
   font-family: 'Caveat', cursive;
-  font-size: 0.95rem;
-  color: rgba(255,255,255,0.75);
-  cursor: pointer;
-  width: 100%;
-  margin-top: 6px;
-  transition: background 0.15s, color 0.15s;
+  font-size: 1.05rem; color: #1e1e1e;
+  padding: 7px; resize: none; outline: none;
+  border-radius: 2px; line-height: 1.5;
 }
-.add-note-btn:hover { background: rgba(255,255,255,0.32); color: #fff; }
-
-/* ── CRITERIA ── */
-.crit-item {
-  display: flex; align-items: flex-start; gap: 6px;
-  margin-bottom: 7px;
-  background: rgba(255,255,255,0.3);
-  border-radius: 5px; padding: 5px 7px;
-  box-shadow: 1px 2px 5px rgba(0,0,0,0.12);
-}
-.crit-item input[type=checkbox] {
-  margin-top: 3px; flex-shrink: 0;
-  accent-color: #6c3483; width: 13px; height: 13px; cursor: pointer;
-}
-.crit-item textarea {
-  flex: 1; background: transparent; border: none; outline: none;
+.modal-colors { display: flex; gap: 7px; margin: 10px 0 12px; }
+.modal-colors .color-dot { width: 22px; height: 22px; }
+.modal label { font-size: 0.78rem; color: #5c3d1e; display: block; margin-bottom: 3px; }
+.modal select {
+  width: 100%; padding: 5px 8px;
+  border: 1px dashed rgba(58,37,16,.3);
+  background: rgba(255,255,255,.4);
   font-family: 'Caveat', cursive;
-  font-size: 0.95rem; color: var(--ink);
-  resize: none; min-height: 32px; line-height: 1.4;
+  font-size: 0.98rem; color: #1e1e1e;
+  border-radius: 2px; margin-bottom: 12px;
+  outline: none; cursor: pointer;
 }
-.crit-item.checked textarea { text-decoration: line-through; color: rgba(50,20,0,0.4); }
-.crit-del {
-  background: none; border: none; color: rgba(0,0,0,0.25);
-  cursor: pointer; font-size: 0.8rem; padding: 0;
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btns button {
+  padding: 6px 16px; border: none; border-radius: 20px;
+  font-size: 0.82rem; font-weight: 500; cursor: pointer;
 }
-.crit-del:hover { color: #c00; }
+.btn-cancel { background: rgba(58,37,16,.14); color: #3a2510; }
+.btn-save   { background: #3a2510; color: #f0e6d3; }
 
-/* ── TEAM ROW hint text ── */
-.hint-text {
+.empty-hint {
+  text-align: center; color: rgba(58,37,16,.3);
   font-family: 'Caveat', cursive;
-  font-size: 0.9rem; color: rgba(255,255,255,0.65);
-  line-height: 1.5;
+  font-size: 0.85rem; padding: 18px 4px;
+  pointer-events: none;
 }
-.team-textarea {
-  width: 100%; background: rgba(255,255,255,0.18);
-  border: 1px solid rgba(255,255,255,0.25);
-  border-radius: 4px; padding: 5px 8px;
-  font-family: 'Caveat', cursive; font-size: 0.95rem;
-  color: #fff; outline: none; resize: vertical; min-height: 48px;
-  margin-top: 6px;
-}
-.team-textarea::placeholder { color: rgba(255,255,255,0.35); }
 
-/* ── FOOTER ── */
-footer {
-  position: relative; z-index: 10;
-  background: var(--footer-bg);
-  border-top: 3px solid var(--header-accent);
-  padding: 0.5rem 2rem;
-  display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
-  font-size: 0.7rem; color: rgba(255,255,255,0.45);
-  font-family: 'Nunito', sans-serif;
-  letter-spacing: 0.04em;
+@media(max-width:760px){
+  .meta-top,.col-headers,.columns-row,.meta-bottom{
+    grid-template-columns:1fr;
+  }
 }
-footer strong { color: rgba(255,255,255,0.75); }
-.footer-right { display: flex; gap: 1.2rem; }
+
+@media print {
+  body { background: #f0e8d8; padding: 0; }
+  .toolbar { display: none; }
+  .overlay { display: none !important; }
+  .board { border: 2px solid #3a2510; max-width: 100%; }
+  .note { break-inside: avoid; }
+  .note-actions { display: none !important; }
+}
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header>
-  <div class="logo">Sprint<span>Board</span></div>
-  <div class="header-right">
-    <input class="team-input" id="teamInput" placeholder="✏ Teamname …" />
-    <div class="progress-wrap">
-      <span>Done:</span>
-      <div class="pbar"><div class="pbar-fill" id="pbarFill" style="width:0%"></div></div>
-      <span id="pct">0%</span>
-    </div>
-  </div>
-</header>
-
-<!-- SUBHEADER -->
-<div class="subheader">
-  <div class="sub-field">
-    <span class="sub-label">Projekt:</span>
-    <input class="sub-input" id="inpProjekt" style="width:200px" placeholder="Projekttitel …" />
-  </div>
-  <div class="sub-field">
-    <span class="sub-label">Teammitglieder:</span>
-    <input class="sub-input" id="inpTeam" style="width:260px" placeholder="Anna (INFJ), Ben (ENTP) …" />
-  </div>
-  <div class="sub-field">
-    <span class="sub-label">Kapitän:in:</span>
-    <input class="sub-input" id="inpKapitan" style="width:110px" placeholder="Name" />
-  </div>
-  <button class="add-wp-btn" onclick="addWP()">＋ Arbeitspaket</button>
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <span class="toolbar-label">Farbe:</span>
+  <div class="color-dot active" data-c="n-yellow"   style="background:#fff176" title="Gelb"></div>
+  <div class="color-dot"        data-c="n-pink"     style="background:#f48fb1" title="Pink"></div>
+  <div class="color-dot"        data-c="n-blue"     style="background:#90caf9" title="Blau"></div>
+  <div class="color-dot"        data-c="n-green"    style="background:#a5d6a7" title="Grün"></div>
+  <div class="color-dot"        data-c="n-orange"   style="background:#ffcc80" title="Orange"></div>
+  <div class="color-dot"        data-c="n-lavender" style="background:#ce93d8" title="Lila"></div>
+  <button class="add-btn" id="addBtn">+ Zettel anheften</button>
+  <button class="print-btn" onclick="window.print()">🖨 Drucken</button>
 </div>
 
 <!-- BOARD -->
-<div class="board-scroll">
-<div class="board" id="board">
+<div class="board">
+
+  <!-- TOP META: Projekt | Teamname | Teammitglieder -->
+  <div class="meta-top">
+    <div class="meta-cell">
+      <div class="label">Projekt / Arbeitsauftrag</div>
+      <div contenteditable="true" data-key="projekt" data-ph="Titel kurz notieren…"></div>
+    </div>
+    <div class="meta-cell">
+      <div class="label">Teamname (gern kreativ! Logo?)</div>
+      <div contenteditable="true" data-key="teamname" data-ph="Teamname…"></div>
+    </div>
+    <div class="meta-cell">
+      <div class="label">Teammitglieder — MBTI-Typ in Klammern, größte Stärke nennen; Kapitän:in bitte unterstreichen</div>
+      <div contenteditable="true" data-key="mitglieder" data-ph="Name (Typ) – Stärke, …"></div>
+    </div>
+  </div>
 
   <!-- COLUMN HEADERS -->
-  <div class="col-head h-arbeit">Arbeitspakete</div>
-  <div class="col-head h-todo"><span class="col-dot dot-todo"></span>To Do<span class="cnt" id="c-todo">0</span></div>
-  <div class="col-head h-doing"><span class="col-dot dot-doing"></span>Doing<span class="cnt" id="c-doing">0</span></div>
-  <div class="col-head h-krit">Erfolgskriterien</div>
-  <div class="col-head h-done"><span class="col-dot dot-done"></span>Done<span class="cnt" id="c-done">0</span></div>
-
-  <!-- JS inserts rows here -->
-
-  <!-- TEAM ROW -->
-  <div class="cell cell-arbeit team-row" id="teamRowArbeit">
-    <div class="hint-text">Teamvereinbarung<br>Wie arbeiten Sie zusammen?</div>
-  </div>
-  <div class="cell team-row" style="grid-column:span 2" id="teamRowTodo">
-    <div class="hint-text">Individuelle Beiträge: Was trägt jede:r zum Teamerfolg bei?</div>
-    <textarea class="team-textarea" placeholder="Vereinbarungen …"></textarea>
-  </div>
-  <div class="cell cell-krit team-row" id="teamRowKrit">
-    <div class="hint-text">Fortschritt<br>Soll vs. Ist</div>
-  </div>
-  <div class="cell team-row" id="teamRowDone">
-    <div class="hint-text">Hindernisse<br>Gibt es Probleme?</div>
-    <textarea class="team-textarea" placeholder="Hindernisse …"></textarea>
+  <div class="col-headers">
+    <div class="col-header-cell">Arbeitspakete</div>
+    <div class="col-header-cell">To Do<span class="col-cnt" id="cnt-todo">0</span><small>(zu tun) ⇨</small></div>
+    <div class="col-header-cell">Doing<span class="col-cnt" id="cnt-doing">0</span><small>(in Arbeit) ⇨</small></div>
+    <div class="col-header-cell">Erfolgskriterien</div>
+    <div class="col-header-cell">⇨ Done<span class="col-cnt" id="cnt-done">0</span><small>(erledigt)</small></div>
   </div>
 
+  <!-- MAIN COLUMNS -->
+  <div class="columns-row">
+    <div class="column" data-col="arbeitspakete">
+      <div class="notes-area" id="col-arbeitspakete" data-hint="Themen &amp; Unterbereiche">
+        <div class="empty-hint">Themen &amp; Unterbereiche</div>
+      </div>
+    </div>
+    <div class="column" data-col="todo">
+      <div class="notes-area" id="col-todo" data-hint="Alle Aufgaben zu Sprint-Beginn">
+        <div class="empty-hint">Alle Aufgaben zu Sprint-Beginn</div>
+      </div>
+    </div>
+    <div class="column" data-col="doing">
+      <div class="notes-area" id="col-doing" data-hint="Aktuell in Bearbeitung + Kürzel">
+        <div class="empty-hint">Aktuell in Bearbeitung + Kürzel</div>
+      </div>
+    </div>
+    <div class="column" data-col="kriterien">
+      <div class="notes-area" id="col-kriterien" data-hint="Wann ist die Aufgabe wirklich erledigt?">
+        <div class="empty-hint">Wann ist die Aufgabe wirklich erledigt?</div>
+      </div>
+    </div>
+    <div class="column" data-col="done">
+      <div class="notes-area" id="col-done" data-hint="Ziel: alle Zettel landen hier! 🎉">
+        <div class="empty-hint">Ziel: alle Zettel landen hier! 🎉</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM META ROW -->
+  <div class="meta-bottom">
+    <div class="meta-cell">
+      <div class="label">Teamvereinbarung</div>
+      <div contenteditable="true" data-key="vereinbarung" data-ph="Wie arbeiten Sie zusammen? Was macht es auch Spaß?"></div>
+    </div>
+    <div class="meta-cell">
+      <div class="label">Individuelle Beiträge</div>
+      <div contenteditable="true" data-key="beitraege" data-ph="Was bzw. wie trägt jedes Teammitglied persönlich zum Teamerfolg bei? Wie viele zusätzliche Stunden pro Woche investiert jede:r?"></div>
+    </div>
+    <div class="meta-cell">
+      <div class="label">Fortschritt — Soll vs. Ist</div>
+      <div contenteditable="true" data-key="fortschritt" data-ph="Vergleich eintragen…"></div>
+    </div>
+    <div class="meta-cell">
+      <div class="label">Hindernisse</div>
+      <div contenteditable="true" data-key="hindernisse" data-ph="Steht etwas der Arbeit im Weg? Gibt es Probleme, …?"></div>
+    </div>
+  </div>
+
+</div><!-- /board -->
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Neuer Zettel 📌</h3>
+    <textarea id="noteInput" placeholder="Was steht auf dem Zettel? (Strg+Enter = speichern)"></textarea>
+    <div class="modal-colors" id="modalColors">
+      <div class="color-dot active" data-c="n-yellow"   style="background:#fff176"></div>
+      <div class="color-dot"        data-c="n-pink"     style="background:#f48fb1"></div>
+      <div class="color-dot"        data-c="n-blue"     style="background:#90caf9"></div>
+      <div class="color-dot"        data-c="n-green"    style="background:#a5d6a7"></div>
+      <div class="color-dot"        data-c="n-orange"   style="background:#ffcc80"></div>
+      <div class="color-dot"        data-c="n-lavender" style="background:#ce93d8"></div>
+    </div>
+    <label>Spalte:</label>
+    <select id="colSelect">
+      <option value="arbeitspakete">Arbeitspakete</option>
+      <option value="todo">To Do</option>
+      <option value="doing">Doing</option>
+      <option value="kriterien">Erfolgskriterien</option>
+      <option value="done">Done</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="cancelBtn">Abbrechen</button>
+      <button class="btn-save"   id="saveBtn">Anheften 📌</button>
+    </div>
+  </div>
 </div>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <strong>htw. Sprint Pinnwand</strong>
-  <div class="footer-right">
-    <span id="fSave" style="color:rgba(255,255,255,0.3);transition:color 0.4s">●</span>
-    <span id="fDate"></span>
-    <span id="fCount">0 Zettel</span>
-    <span>Prof. Dr. Martina Lütkewitte</span>
-  </div>
-</footer>
 
 <script>
-const WP_COLORS = ['#e74c3c','#e67e22','#f39c12','#27ae60','#2980b9','#8e44ad','#16a085','#c0392b'];
-const NOTE_COLORS = {todo:'s-todo', doing:'s-doing', done:'s-done'};
-const COLS = ['todo','doing','done'];
+const COLORS = ['n-yellow','n-pink','n-blue','n-green','n-orange','n-lavender'];
+let selColor = 'n-yellow';
+let dragSrc = null;
 
-const STORAGE_KEY = 'sprintboard_v1';
-let S = { wps: [], notes: {}, crits: {}, nid: 1, wid: 1 };
-let _saveTimer = null;
-
-function gid() { return 'n' + (S.nid++); }
-function gwid() { return 'w' + (S.wid++); }
-
-/* ── AUTOSAVE ── */
-function scheduleSave() {
-  clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(save, 800);
-}
-
-function save() {
-  const data = {
-    S,
-    teamName:  document.getElementById('teamInput').value,
-    projekt:   document.getElementById('inpProjekt').value,
-    team:      document.getElementById('inpTeam').value,
-    kapitan:   document.getElementById('inpKapitan').value,
-    vereinb:   document.querySelector('#teamRowTodo textarea')?.value || '',
-    hindernisse: document.querySelector('#teamRowDone textarea')?.value || '',
-  };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    const dot = document.getElementById('fSave');
-    dot.style.color = '#55efc4';
-    dot.title = 'Gespeichert ' + new Date().toLocaleTimeString('de-DE');
-    setTimeout(() => dot.style.color = 'rgba(255,255,255,0.3)', 1800);
-  } catch(e) { /* quota exceeded – silently ignore */ }
-}
-
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    S = data.S;
-    if (data.teamName)    document.getElementById('teamInput').value  = data.teamName;
-    if (data.projekt)     document.getElementById('inpProjekt').value = data.projekt;
-    if (data.team)        document.getElementById('inpTeam').value    = data.team;
-    if (data.kapitan)     document.getElementById('inpKapitan').value = data.kapitan;
-    // team-row textareas restored after render() via restoreTeamRow()
-    window._savedVereinb = data.vereinb || '';
-    window._savedHindernisse = data.hindernisse || '';
-    return true;
-  } catch(e) { return false; }
-}
-
-function restoreTeamRow() {
-  const v = document.querySelector('#teamRowTodo textarea');
-  const h = document.querySelector('#teamRowDone textarea');
-  if (v && window._savedVereinb)     v.value = window._savedVereinb;
-  if (h && window._savedHindernisse) h.value = window._savedHindernisse;
-}
-
-/* ── WORK PACKAGES ── */
-function addWP(name) {
-  const id = gwid();
-  const color = WP_COLORS[S.wps.length % WP_COLORS.length];
-  S.wps.push({ id, name: name || 'Arbeitspaket ' + S.wps.length, color });
-  S.notes[id] = { todo:[], doing:[], done:[] };
-  S.crits[id] = [];
-  render();
-}
-
-function delWP(id) {
-  S.wps = S.wps.filter(w => w.id !== id);
-  delete S.notes[id]; delete S.crits[id];
-  render();
-}
-
-/* ── NOTES ── */
-function addNote(wid, col) {
-  const n = { id: gid(), text:'', ini:'', wid, col };
-  S.notes[wid][col].push(n);
-  render();
-  setTimeout(() => {
-    const el = document.querySelector(`[data-nid="${n.id}"] textarea`);
-    if(el) el.focus();
-  }, 60);
-}
-
-function delNote(wid, col, nid) {
-  S.notes[wid][col] = S.notes[wid][col].filter(n => n.id !== nid);
-  render();
-}
-
-function moveNote(wid, col, nid, to) {
-  const arr = S.notes[wid][col];
-  const i = arr.findIndex(n => n.id === nid);
-  if(i < 0) return;
-  const [n] = arr.splice(i,1);
-  n.col = to; S.notes[wid][to].push(n);
-  render();
-}
-
-function setNoteText(wid, col, nid, v) {
-  const n = S.notes[wid][col].find(n => n.id === nid);
-  if(n) n.text = v;
-  updateCounts();
-}
-
-function setNoteIni(wid, col, nid, v) {
-  const n = S.notes[wid][col].find(n => n.id === nid);
-  if(n) n.ini = v;
-}
-
-/* ── CRITERIA ── */
-function addCrit(wid) {
-  const c = { id: gid(), text:'', checked:false };
-  S.crits[wid].push(c);
-  render();
-  setTimeout(() => {
-    const els = document.querySelectorAll(`[data-crwid="${wid}"] textarea`);
-    if(els.length) els[els.length-1].focus();
-  }, 60);
-}
-
-function delCrit(wid, cid) {
-  S.crits[wid] = S.crits[wid].filter(c => c.id !== cid);
-  render();
-}
-
-function setCritText(wid, cid, v) {
-  const c = S.crits[wid].find(c => c.id === cid);
-  if(c) c.text = v;
-}
-
-function toggleCrit(wid, cid) {
-  const c = S.crits[wid].find(c => c.id === cid);
-  if(c) { c.checked = !c.checked; render(); }
-}
-
-/* ── RENDER ── */
-function render() {
-  const board = document.getElementById('board');
-  document.querySelectorAll('.wp-row').forEach(e => e.remove());
-
-  // ref to team row (first team cell)
-  const teamRef = document.getElementById('teamRowArbeit');
-
-  S.wps.forEach(wp => {
-    // Left: WP card cell
-    const cLeft = mkCell('cell-arbeit');
-    cLeft.innerHTML = `
-      <div class="wp-card" data-wpid="${wp.id}" style="margin-top:12px">
-        <div class="wp-stripe" style="background:${wp.color}"></div>
-        <input class="wp-name" value="${esc(wp.name)}"
-          oninput="updWpName('${wp.id}',this.value)" />
-        <button class="wp-del" onclick="delWP('${wp.id}')" title="Löschen">✕</button>
-      </div>`;
-    board.insertBefore(cLeft, teamRef);
-
-    // Todo / Doing / Done
-    COLS.forEach((col, ci) => {
-      const c = mkCell('');
-      c.dataset.wp = wp.id; c.dataset.col = col;
-
-      let html = `<div class="notes-area">`;
-      S.notes[wp.id][col].forEach(n => {
-        const cls = NOTE_COLORS[col];
-        const ci2 = COLS.indexOf(col);
-        html += `<div class="sticky ${cls}" data-nid="${n.id}" draggable="true">
-          <textarea rows="2" oninput="setNoteText('${wp.id}','${col}','${n.id}',this.value)">${esc(n.text)}</textarea>
-          <div class="sticky-bottom">
-            <input class="sticky-initials" maxlength="4" value="${esc(n.ini)}"
-              placeholder="Kürz." title="Namenskürzel"
-              oninput="setNoteIni('${wp.id}','${col}','${n.id}',this.value)" />
-            <div class="sticky-actions">
-              ${ci2 > 0 ? `<button class="s-btn" onclick="moveNote('${wp.id}','${col}','${n.id}','${COLS[ci2-1]}')">◀</button>` : ''}
-              ${ci2 < 2 ? `<button class="s-btn" onclick="moveNote('${wp.id}','${col}','${n.id}','${COLS[ci2+1]}')">▶</button>` : ''}
-              <button class="s-btn del" onclick="delNote('${wp.id}','${col}','${n.id}')">✕</button>
-            </div>
-          </div>
-        </div>`;
-      });
-      html += `</div>
-        <button class="add-note-btn" onclick="addNote('${wp.id}','${col}')">＋ Zettel</button>`;
-      c.innerHTML = html;
-
-      // Drag
-      c.addEventListener('dragover', e => { e.preventDefault(); c.classList.add('drag-over'); });
-      c.addEventListener('dragleave', () => c.classList.remove('drag-over'));
-      c.addEventListener('drop', e => {
-        e.preventDefault(); c.classList.remove('drag-over');
-        const nid = e.dataTransfer.getData('nid');
-        const fromWp = e.dataTransfer.getData('wp');
-        const fromCol = e.dataTransfer.getData('col');
-        if(nid && fromWp === wp.id && fromCol !== col) moveNote(fromWp, fromCol, nid, col);
-      });
-      board.insertBefore(c, teamRef);
-    });
-
-    // Criteria cell
-    const cCrit = mkCell('cell-krit');
-    cCrit.dataset.crwid = wp.id;
-    let chtml = `<div data-crwid="${wp.id}">`;
-    S.crits[wp.id].forEach(cr => {
-      chtml += `<div class="crit-item ${cr.checked?'checked':''}" data-cid="${cr.id}">
-        <input type="checkbox" ${cr.checked?'checked':''} onchange="toggleCrit('${wp.id}','${cr.id}')" />
-        <textarea rows="2" oninput="setCritText('${wp.id}','${cr.id}',this.value)">${esc(cr.text)}</textarea>
-        <button class="crit-del" onclick="delCrit('${wp.id}','${cr.id}')">✕</button>
-      </div>`;
-    });
-    chtml += `</div><button class="add-note-btn" onclick="addCrit('${wp.id}')">＋ Kriterium</button>`;
-    cCrit.innerHTML = chtml;
-    board.insertBefore(cCrit, teamRef);
+/* colour pickers */
+function syncColors(scope, chosen) {
+  document.querySelectorAll(scope + ' .color-dot').forEach(b => {
+    b.classList.toggle('active', b.dataset.c === chosen);
   });
-
-  // Drag start
-  document.querySelectorAll('.sticky[draggable]').forEach(el => {
-    el.addEventListener('dragstart', e => {
-      const nid = el.dataset.nid;
-      const cell = el.closest('[data-wp]');
-      if(cell) {
-        e.dataTransfer.setData('nid', nid);
-        e.dataTransfer.setData('wp', cell.dataset.wp);
-        e.dataTransfer.setData('col', cell.dataset.col);
-      }
-    });
+}
+document.querySelectorAll('.toolbar .color-dot').forEach(b => {
+  b.addEventListener('click', () => {
+    selColor = b.dataset.c;
+    syncColors('.toolbar', selColor);
+    syncColors('#modalColors', selColor);
   });
-
-  updateCounts();
-  scheduleSave();
-}
-
-function mkCell(extra) {
-  const d = document.createElement('div');
-  d.className = 'cell wp-row ' + extra;
-  return d;
-}
-
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function updWpName(id, v) {
-  const wp = S.wps.find(w => w.id === id);
-  if(wp) wp.name = v;
-}
-
-function updateCounts() {
-  let t = {todo:0, doing:0, done:0};
-  S.wps.forEach(wp => COLS.forEach(col => t[col] += S.notes[wp.id][col].length));
-  document.getElementById('c-todo').textContent = t.todo;
-  document.getElementById('c-doing').textContent = t.doing;
-  document.getElementById('c-done').textContent = t.done;
-  const total = t.todo + t.doing + t.done;
-  const pct = total > 0 ? Math.round(t.done/total*100) : 0;
-  document.getElementById('pbarFill').style.width = pct+'%';
-  document.getElementById('pct').textContent = pct+'%';
-  document.getElementById('fCount').textContent = total + ' Zettel';
-}
-
-// ── INIT ──
-document.getElementById('fDate').textContent =
-  new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
-
-// Wire header/subheader inputs to autosave
-['teamInput','inpProjekt','inpTeam','inpKapitan'].forEach(id => {
-  document.getElementById(id).addEventListener('input', scheduleSave);
+});
+document.querySelectorAll('#modalColors .color-dot').forEach(b => {
+  b.addEventListener('click', () => {
+    selColor = b.dataset.c;
+    syncColors('.toolbar', selColor);
+    syncColors('#modalColors', selColor);
+  });
 });
 
-const restored = load();
-if (restored) {
-  render();
-  restoreTeamRow();
-} else {
-  addWP('Recherche');
-  addWP('Entwicklung');
-  render();
+/* modal */
+document.getElementById('addBtn').onclick = () => {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('noteInput').focus();
+};
+document.getElementById('cancelBtn').onclick = closeModal;
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('noteInput').value = '';
 }
 
-// Save team-row textareas on input
-document.querySelector('#teamRowTodo textarea').addEventListener('input', scheduleSave);
-document.querySelector('#teamRowDone textarea').addEventListener('input', scheduleSave);
+document.getElementById('saveBtn').onclick = () => {
+  const txt = document.getElementById('noteInput').value.trim();
+  const col = document.getElementById('colSelect').value;
+  if (!txt) { document.getElementById('noteInput').focus(); return; }
+  createNote(col, txt, selColor);
+  closeModal();
+  saveBoard();
+};
+document.getElementById('noteInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) document.getElementById('saveBtn').click();
+  if (e.key === 'Escape') closeModal();
+});
+
+/* restore empty hint when a column has no notes left */
+function restoreHintIfEmpty(area) {
+  if (area && !area.querySelector('.note')) {
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = area.dataset.hint || '';
+    area.appendChild(hint);
+  }
+}
+
+/* create note DOM */
+function createNote(colId, text, color, rot) {
+  const area = document.getElementById('col-' + colId);
+  if (!area) return;
+  rot = rot ?? (Math.random() * 4 - 2).toFixed(1);
+
+  const note = document.createElement('div');
+  note.className = `note ${color}`;
+  note.style.setProperty('--rot', rot + 'deg');
+  note.draggable = true;
+
+  const nt = document.createElement('div');
+  nt.className = 'note-text';
+  nt.contentEditable = true;
+  nt.setAttribute('data-placeholder', 'Text bearbeiten…');
+  nt.textContent = text;
+  nt.addEventListener('input', saveBoard);
+  nt.addEventListener('click', e => e.stopPropagation());
+
+  const actions = document.createElement('div');
+  actions.className = 'note-actions';
+
+  const del = document.createElement('button');
+  del.className = 'del-btn';
+  del.title = 'Abheften (entfernen)';
+  del.innerHTML = '✕';
+  del.onclick = e => {
+    e.stopPropagation();
+    note.style.opacity = '0';
+    note.style.transform = 'scale(.75) rotate(12deg)';
+    setTimeout(() => {
+      const parentArea = note.closest('.notes-area');
+      note.remove();
+      restoreHintIfEmpty(parentArea);
+      saveBoard();
+    }, 200);
+  };
+
+  actions.appendChild(del);
+  note.appendChild(nt);
+  note.appendChild(actions);
+
+  /* drag */
+  note.addEventListener('dragstart', e => {
+    dragSrc = note;
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => note.style.opacity = '.4', 0);
+  });
+  note.addEventListener('dragend', () => {
+    note.style.opacity = '1';
+    document.querySelectorAll('.column').forEach(c => c.classList.remove('drag-over'));
+    saveBoard();
+  });
+
+  // remove empty hint if present
+  const hint = area.querySelector('.empty-hint');
+  if (hint) hint.remove();
+
+  area.appendChild(note);
+  updateCounts();
+
+  // animate in
+  note.style.opacity = '0';
+  note.style.transform = `rotate(${rot}deg) scale(.8)`;
+  requestAnimationFrame(() => {
+    note.style.transition = 'opacity .25s, transform .25s';
+    note.style.opacity = '1';
+    note.style.transform = `rotate(${rot}deg) scale(1)`;
+  });
+}
+
+/* drop zones */
+document.querySelectorAll('.column').forEach(col => {
+  col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+  col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over'); });
+  col.addEventListener('drop', e => {
+    e.preventDefault();
+    col.classList.remove('drag-over');
+    if (dragSrc) {
+      const srcArea = dragSrc.closest('.notes-area');
+      const destArea = col.querySelector('.notes-area');
+      // remove hint in destination before dropping
+      const hint = destArea.querySelector('.empty-hint');
+      if (hint) hint.remove();
+      destArea.appendChild(dragSrc);
+      // restore hint in source if it's now empty
+      restoreHintIfEmpty(srcArea);
+      dragSrc = null;
+      saveBoard();
+    }
+  });
+});
+
+/* note counts for To Do / Doing / Done headers */
+function updateCounts() {
+  ['todo', 'doing', 'done'].forEach(col => {
+    document.getElementById('cnt-' + col).textContent =
+      document.querySelectorAll('#col-' + col + ' .note').length;
+  });
+}
+
+/* persistence */
+function saveBoard() {
+  const notes = {};
+  document.querySelectorAll('.column').forEach(col => {
+    notes[col.dataset.col] = [];
+    col.querySelectorAll('.note').forEach(n => {
+      notes[col.dataset.col].push({
+        text:  n.querySelector('.note-text').textContent,
+        color: COLORS.find(c => n.classList.contains(c)) || 'n-yellow',
+        rot:   n.style.getPropertyValue('--rot').replace('deg','')
+      });
+    });
+  });
+  try {
+    localStorage.setItem('sb_notes', JSON.stringify(notes));
+    localStorage.setItem('sb_color', selColor);
+  } catch(e){}
+  updateCounts();
+  saveMeta();
+}
+
+function saveMeta() {
+  const m = {};
+  document.querySelectorAll('[data-key]').forEach(el => m[el.dataset.key] = el.textContent);
+  try { localStorage.setItem('sb_meta', JSON.stringify(m)); } catch(e){}
+}
+
+function loadBoard() {
+  try {
+    const savedColor = localStorage.getItem('sb_color');
+    if (savedColor && COLORS.includes(savedColor)) {
+      selColor = savedColor;
+      syncColors('.toolbar', selColor);
+      syncColors('#modalColors', selColor);
+    }
+    const n = JSON.parse(localStorage.getItem('sb_notes') || '{}');
+    Object.entries(n).forEach(([col, arr]) => arr.forEach(x => createNote(col, x.text, x.color, x.rot)));
+    const m = JSON.parse(localStorage.getItem('sb_meta') || '{}');
+    document.querySelectorAll('[data-key]').forEach(el => {
+      if (m[el.dataset.key] !== undefined) el.textContent = m[el.dataset.key];
+    });
+  } catch(e){}
+  updateCounts();
+}
+
+/* auto-save meta on edit */
+document.querySelectorAll('[data-key]').forEach(el => el.addEventListener('input', saveMeta));
+
+loadBoard();
 </script>
 </body>
 </html>
